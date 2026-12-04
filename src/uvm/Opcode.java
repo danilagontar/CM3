@@ -1,0 +1,43 @@
+package uvm;
+
+import java.util.Locale;
+
+enum Opcode {
+    LOAD(12, 11),
+    READ(41, 17),
+    WRITE(61, 17),
+    NOT(18, 0);
+
+    private final int code;
+    private final int operandBits;
+
+    Opcode(int code, int operandBits) {
+        this.code = code;
+        this.operandBits = operandBits;
+    }
+
+    int code() {
+        return code;
+    }
+
+    boolean hasOperand() {
+        return operandBits > 0;
+    }
+
+    int maxOperand() {
+        return (1 << operandBits) - 1;
+    }
+
+    String mnemonic() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    static Opcode fromMnemonic(String mnemonic) {
+        for (Opcode opcode : values()) {
+            if (opcode.mnemonic().equals(mnemonic)) {
+                return opcode;
+            }
+        }
+        throw new IllegalArgumentException("неизвестная команда «" + mnemonic + "»");
+    }
+}
