@@ -6,6 +6,7 @@ import java.util.List;
 
 final class MachineCode {
     private static final int OPCODE_BITS = 6;
+    private static final int OPCODE_MASK = (1 << OPCODE_BITS) - 1;
     private static final HexFormat HEX = HexFormat.ofDelimiter(", ").withPrefix("0x").withUpperCase();
 
     private MachineCode() {
@@ -21,6 +22,24 @@ final class MachineCode {
             }
         }
         return bytes.toByteArray();
+    }
+
+    static Instruction decode(byte[] bytes, int offset) {
+        int code = Byte.toUnsignedInt(bytes[offset]) & OPCODE_MASK;
+        Opcode opcode = Opcode.fromCode(code);
+        if (bytes.length - offset < opcode.size()) {
+            throw new IllegalArgumentException("неполная команда по смещению " + offset);
+        }
+
+        int word = 0;
+        for (int index = 0; index < opcode.size(); index++) {
+            word |= Byte.toUnsignedInt(bytes[offset + index]) << (Byte.SIZE * index);
+        }
+        int operand = word >>> OPCODE_BITS;
+        if (operand > opcode.maxOperand()) {
+            throw new IllegalArgumentException("неиспользуемые биты команды по смещению " + offset);
+        }
+        return new Instruction(opcode, operand);
     }
 
     static String hex(byte[] bytes) {

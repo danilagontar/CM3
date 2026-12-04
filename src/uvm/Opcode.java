@@ -39,6 +39,15 @@ enum Opcode {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    static Opcode fromCode(int code) {
+        for (Opcode opcode : values()) {
+            if (opcode.code == code) {
+                return opcode;
+            }
+        }
+        throw new IllegalArgumentException("неизвестный код операции " + code);
+    }
+
     static Opcode fromMnemonic(String mnemonic) {
         for (Opcode opcode : values()) {
             if (opcode.mnemonic().equals(mnemonic)) {

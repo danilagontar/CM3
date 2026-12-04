@@ -13,6 +13,8 @@ public final class Main {
     private static final int INPUT_ERROR = 2;
     private static final int ASM_ARGUMENTS = 3;
     private static final int ASM_TEST_ARGUMENTS = 4;
+    private static final int INTERP_ARGUMENTS = 5;
+    private static final String INTERP_USAGE = "Использование: ./run.sh interp <код.bin> <дамп.xml> <начало> <конец>";
     private static final String ASM_USAGE = "Использование: ./run.sh asm <программа.yaml> <код.bin> [--test]";
 
     private Main() {
@@ -24,10 +26,7 @@ public final class Main {
 
     static int run(String[] args, PrintStream out, PrintStream err) {
         try {
-            if (args.length == 0 || !args[0].equals("asm")) {
-                throw new IllegalArgumentException(ASM_USAGE);
-            }
-            assemble(args, out);
+            dispatch(args, out);
             return SUCCESS;
         } catch (IllegalArgumentException ex) {
             err.println(ex.getMessage());
@@ -36,6 +35,27 @@ public final class Main {
             err.println("Ошибка ввода-вывода: " + ex.getMessage());
             return IO_ERROR;
         }
+    }
+
+    private static void dispatch(String[] args, PrintStream out) throws IOException {
+        String command = args.length == 0 ? "" : args[0];
+        switch (command) {
+            case "asm" -> assemble(args, out);
+            case "interp" -> interpret(args, out);
+            default -> throw new IllegalArgumentException(ASM_USAGE + System.lineSeparator() + INTERP_USAGE);
+        }
+    }
+
+    private static void interpret(String[] args, PrintStream out) throws IOException {
+        if (args.length != INTERP_ARGUMENTS) {
+            throw new IllegalArgumentException(INTERP_USAGE);
+        }
+        var range = XmlDump.Range.parse(args[3], args[4]);
+        byte[] program = Files.readAllBytes(Path.of(args[1]));
+        int[] data = Interpreter.execute(program);
+        Path output = Path.of(args[2]);
+        XmlDump.write(output, data, range);
+        out.println("Дамп памяти записан: " + output);
     }
 
     private static void assemble(String[] args, PrintStream out) throws IOException {

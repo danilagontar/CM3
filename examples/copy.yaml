@@ -1,0 +1,19 @@
+# Исходный массив занимает адреса 10–13.
+- load: 7
+- write: 10
+- load: 0
+- write: 11
+- load: 2047
+- write: 12
+- load: 42
+- write: 13
+
+# Копия занимает адреса 14–17.
+- read: 10
+- write: 14
+- read: 11
+- write: 15
+- read: 12
+- write: 16
+- read: 13
+- write: 17
