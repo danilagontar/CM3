@@ -16,10 +16,17 @@ final class Interpreter {
                 case LOAD -> accumulator = command.operand();
                 case READ -> accumulator = data[command.operand()];
                 case WRITE -> data[command.operand()] = accumulator;
-                case NOT -> throw new IllegalArgumentException("команда not реализуется на этапе 4");
+                case NOT -> accumulator = invert(data, accumulator);
             }
             offset += command.opcode().size();
         }
         return data;
+    }
+
+    private static int invert(int[] data, int address) {
+        if (address < 0 || address > MAX_ADDRESS) {
+            throw new IllegalArgumentException("недопустимый адрес памяти " + address + " в команде not");
+        }
+        return ~data[address];
     }
 }
