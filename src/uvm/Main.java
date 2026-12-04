@@ -44,13 +44,16 @@ public final class Main {
             throw new IllegalArgumentException(ASM_USAGE);
         }
         Path input = Path.of(args[1]);
-        Path.of(args[2]);
+        Path output = Path.of(args[2]);
         List<Instruction> program;
         try (Reader reader = Files.newBufferedReader(input)) {
             program = new Assembler().parse(reader);
         }
-        if (test) {
-            program.forEach(instruction -> out.println(instruction.fields()));
+        byte[] binary = MachineCode.encode(program);
+        Files.write(output, binary);
+        out.println("Команд собрано: " + program.size());
+        if (test && binary.length > 0) {
+            out.println(MachineCode.hex(binary));
         }
     }
 }

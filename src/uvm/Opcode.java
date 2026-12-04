@@ -8,6 +8,9 @@ enum Opcode {
     WRITE(61, 17),
     NOT(18, 0);
 
+    private static final int SHORT_SIZE = 1;
+    private static final int LONG_SIZE = 3;
+
     private final int code;
     private final int operandBits;
 
@@ -22,6 +25,10 @@ enum Opcode {
 
     boolean hasOperand() {
         return operandBits > 0;
+    }
+
+    int size() {
+        return hasOperand() ? LONG_SIZE : SHORT_SIZE;
     }
 
     int maxOperand() {
